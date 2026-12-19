@@ -14,15 +14,19 @@ mcp = FastMCP("searxng-local")
 def _normalize_results(data: dict[str, Any], max_results: int) -> list[dict[str, Any]]:
     results = []
     for item in data.get("results", [])[:max_results]:
-        results.append(
-            {
-                "title": item.get("title", ""),
-                "url": item.get("url", ""),
-                "content": item.get("content", ""),
-                "engine": item.get("engine", ""),
-                "score": item.get("score"),
-            }
-        )
+        content = (item.get("content") or "").strip()
+        if len(content) > 500:
+            content = content[:497] + "..."
+        entry: dict[str, Any] = {
+            "title": (item.get("title") or "").strip(),
+            "url": item.get("url") or "",
+            "content": content,
+            "engine": item.get("engine") or "",
+        }
+        score = item.get("score")
+        if score is not None:
+            entry["score"] = score
+        results.append(entry)
     return results
 
 
