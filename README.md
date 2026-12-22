@@ -68,3 +68,5 @@ Make sure SearXNG is running before using the tool.
 ## License
 
 MIT
+
+<!-- mcp-name: io.github.twojlogin/mcp-searxng-local -->

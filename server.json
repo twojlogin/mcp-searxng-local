@@ -3,7 +3,7 @@
   "name": "io.github.twojlogin/mcp-searxng-local",
   "title": "SearXNG Local MCP",
   "description": "MCP server that exposes web search from a local SearXNG instance as a tool (stdio).",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://github.com/twojlogin/mcp-searxng-local",
   "repository": {
     "url": "https://github.com/twojlogin/mcp-searxng-local",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "mcp-searxng-local",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
