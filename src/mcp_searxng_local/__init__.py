@@ -30,6 +30,16 @@ def _normalize_results(data: dict[str, Any], max_results: int) -> list[dict[str,
     return results
 
 
+async def _get_json(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.get(f"{SEARXNG_URL}{path}", params=params)
+        resp.raise_for_status()
+        data = resp.json()
+    if not isinstance(data, dict):
+        return {"data": data}
+    return data
+
+
 @mcp.tool()
 async def web_search(
     query: str,
@@ -38,6 +48,7 @@ async def web_search(
     language: str = "auto",
     pageno: int = 1,
     time_range: str | None = None,
+    safesearch: int = 0,
     max_results: int = 10,
 ) -> dict[str, Any]:
     """Search the web using a local SearXNG instance.
@@ -49,6 +60,7 @@ async def web_search(
         language: Language code (default: "auto").
         pageno: Result page number (default: 1).
         time_range: Optional time filter: "day", "month", or "year".
+        safesearch: Safe search level: 0=off, 1=moderate, 2=strict (default: 0).
         max_results: Maximum number of results to return (default: 10).
     """
     params: dict[str, Any] = {
@@ -56,6 +68,7 @@ async def web_search(
         "format": "json",
         "language": language,
         "pageno": pageno,
+        "safesearch": safesearch,
     }
     if categories:
         params["categories"] = categories
@@ -65,10 +78,7 @@ async def web_search(
         params["time_range"] = time_range
 
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            resp = await client.get(f"{SEARXNG_URL}/search", params=params)
-            resp.raise_for_status()
-            data = resp.json()
+        data = await _get_json("/search", params=params)
     except httpx.ConnectError:
         return {
             "error": f"Cannot connect to SearXNG at {SEARXNG_URL}. Is it running? (try: sx)",
@@ -85,10 +95,74 @@ async def web_search(
         return {"error": str(e), "query": query, "results": []}
 
     results = _normalize_results(data, max_results=max_results)
-    return {
+    out: dict[str, Any] = {
         "query": query,
         "number_of_results": data.get("number_of_results"),
         "results": results,
+    }
+    suggestions = data.get("suggestions")
+    if suggestions:
+        out["suggestions"] = suggestions[:10]
+    answers = data.get("answers")
+    if answers:
+        out["answers"] = answers[:5]
+    return out
+
+
+@mcp.tool()
+async def list_engines(
+    categories: str | None = None,
+    enabled_only: bool = True,
+) -> dict[str, Any]:
+    """List SearXNG engines and categories from the local instance.
+
+    Args:
+        categories: Optional comma-separated category filter (e.g. "general,news").
+        enabled_only: Return only enabled engines (default: true).
+    """
+    try:
+        data = await _get_json("/config")
+    except httpx.ConnectError:
+        return {
+            "error": f"Cannot connect to SearXNG at {SEARXNG_URL}. Is it running? (try: sx)",
+            "engines": [],
+            "categories": [],
+        }
+    except httpx.HTTPStatusError as e:
+        return {
+            "error": f"SearXNG returned HTTP {e.response.status_code}",
+            "engines": [],
+            "categories": [],
+        }
+    except Exception as e:
+        return {"error": str(e), "engines": [], "categories": []}
+
+    wanted = None
+    if categories:
+        wanted = {c.strip().lower() for c in categories.split(",") if c.strip()}
+
+    engines = []
+    for eng in data.get("engines", []):
+        if not isinstance(eng, dict):
+            continue
+        if enabled_only and not eng.get("enabled"):
+            continue
+        cats = eng.get("categories", []) or []
+        if wanted and not (set(c.lower() for c in cats) & wanted):
+            continue
+        engines.append(
+            {
+                "name": eng.get("name", ""),
+                "categories": cats,
+                "enabled": bool(eng.get("enabled")),
+            }
+        )
+
+    return {
+        "instance": SEARXNG_URL,
+        "categories": data.get("categories", []),
+        "engines": engines,
+        "count": len(engines),
     }
 
 

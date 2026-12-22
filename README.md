@@ -14,7 +14,7 @@ Small MCP (Model Context Protocol) server that exposes web search from a local [
 - [uv](https://github.com/astral-sh/uv)
 - A running local SearXNG instance (default: `http://127.0.0.1:8888`)
 
-## Tool
+## Tools
 
 ### `web_search`
 
@@ -27,7 +27,16 @@ Parameters:
 - `language` (string, optional, default `auto`)
 - `pageno` (int, optional, default `1`)
 - `time_range` (string, optional) – `day`, `month`, or `year`
+- `safesearch` (int, optional, default `0`) – `0` off, `1` moderate, `2` strict
 - `max_results` (int, optional, default `10`)
+
+### `list_engines`
+
+List enabled engines/categories from the local SearXNG instance (via `/config`).
+
+Parameters:
+- `categories` (string, optional) – comma-separated category filter
+- `enabled_only` (bool, optional, default `true`)
 
 ## Run manually
 
