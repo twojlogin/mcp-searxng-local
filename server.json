@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.twojlogin/mcp-searxng-local",
+  "title": "SearXNG Local MCP",
+  "description": "MCP server that exposes web search from a local SearXNG instance as a tool (stdio).",
+  "version": "0.1.1",
+  "websiteUrl": "https://github.com/twojlogin/mcp-searxng-local",
+  "repository": {
+    "url": "https://github.com/twojlogin/mcp-searxng-local",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "mcp-searxng-local",
+      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SEARXNG_URL",
+          "description": "Base URL of your local SearXNG instance (default: http://127.0.0.1:8888).",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
