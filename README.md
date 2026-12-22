@@ -1,5 +1,7 @@
 # mcp-searxng-local
 
+[![mcp-searxng-local MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/twojlogin/mcp-searxng-local/badges/score.svg)](https://glama.ai/mcp/servers/twojlogin/mcp-searxng-local)
+
 Small MCP (Model Context Protocol) server that exposes web search from a local [SearXNG](https://github.com/searxng/searxng) instance as an MCP tool.
 
 - No external API keys
